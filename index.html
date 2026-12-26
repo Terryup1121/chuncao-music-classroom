@@ -28,7 +28,7 @@
         </div>
         <div class="progress-pill" id="overall-progress">
           <span class="dot"></span>
-          <span id="progress-text">已完成 0 / 4 课</span>
+          <span id="progress-text">已完成 0 / 5 课</span>
         </div>
       </div>
     </header>
@@ -133,27 +133,37 @@
               <div class="insp-note-pills" id="insp-note-pills"></div>
               <p class="inspector-feel" id="insp-feel"></p>
             </div>
-            <div class="chord-diagram-box">
-              <div class="diagram-caption">吉他常用指型</div>
-              <div id="chord-svg-host"></div>
+            <div class="chord-visuals-group">
+              <div class="chord-diagram-box staff-box">
+                <div class="diagram-caption">五线谱构成音（高音谱号 · 可点击发声）</div>
+                <div id="chord-staff-host"></div>
+              </div>
+              <div class="chord-diagram-box">
+                <div class="diagram-caption">吉他常用指型</div>
+                <div id="chord-svg-host"></div>
+              </div>
             </div>
           </div>
         </article>
 
-        <!-- Synchronized Guitar Fretboard + Piano -->
+        <!-- Synchronized Guitar Fretboard + Piano + Staff -->
         <article class="card">
           <div class="card-head">
             <div>
-              <h2>3. 吉他指板 × 钢琴键盘实时联动</h2>
-              <p class="card-desc">直接点击指板品格或钢琴琴键都会发声，帮助你把吉他位置和乐理音名彻底连起来。</p>
+              <h2>3. 吉他指板 × 钢琴键盘 × 五线谱 三端实时联动</h2>
+              <p class="card-desc">点吉他品格、钢琴琴键或五线谱音符都会同步发声，把指板、键盘和五线谱位置彻底打通。</p>
             </div>
             <div class="control-group">
               <div class="segmented" role="group" aria-label="高亮模式">
                 <button class="seg-btn active" data-viz="chord">显示当前和弦</button>
                 <button class="seg-btn" data-viz="scale">显示当前调音阶</button>
               </div>
-              <span class="live-note-badge" id="live-note-readout">点击琴弦或琴键试试</span>
+              <span class="live-note-badge" id="live-note-readout">点击琴弦、琴键或五线谱试试</span>
             </div>
+          </div>
+
+          <div class="live-staff-wrap">
+            <div id="live-staff-host"></div>
           </div>
 
           <div class="fretboard-wrap">
@@ -263,6 +273,7 @@
 
   <script src="js/theory.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/staff.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
