@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>春草的音乐教室 · 互动乐理与编曲实验室</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🌱</div>
+        <div>
+          <h1>春草的音乐教室</h1>
+          <p class="subtitle">从吉他出发 · 边听边玩学乐理与编曲</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="sound-picker" title="切换试听乐器音色">
+          <label for="global-timbre">音色</label>
+          <select id="global-timbre">
+            <option value="guitar" selected>清爽原声/清音吉他</option>
+            <option value="epiano">温柔 R&amp;B 电钢</option>
+          </select>
+        </div>
+        <div class="progress-pill" id="overall-progress">
+          <span class="dot"></span>
+          <span id="progress-text">已完成 0 / 4 课</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="main-nav" role="tablist" aria-label="教室板块">
+      <button class="nav-tab active" data-tab="studio" role="tab" aria-selected="true">
+        <span class="tab-icon">🎸</span>
+        <span>和弦与指板实验台</span>
+      </button>
+      <button class="nav-tab" data-tab="lessons" role="tab" aria-selected="false">
+        <span class="tab-icon">📖</span>
+        <span>循序渐进课程</span>
+      </button>
+      <button class="nav-tab" data-tab="rhythm" role="tab" aria-selected="false">
+        <span class="tab-icon">🥁</span>
+        <span>节奏与鼓组工坊</span>
+      </button>
+      <button class="nav-tab" data-tab="quiz" role="tab" aria-selected="false">
+        <span class="tab-icon">👂</span>
+        <span>练耳小测验</span>
+      </button>
+    </nav>
+
+    <main class="content">
+      <!-- ==================== TAB 1: STUDIO ==================== -->
+      <section class="tab-panel active" id="panel-studio" role="tabpanel">
+        <!-- Scale & Degree Explorer -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>1. 音阶与数字级数（打通吉他与乐理的密码）</h2>
+              <p class="card-desc">点击任意级数卡片立即发声，并在下方吉他指板与钢琴键盘同步高亮。</p>
+            </div>
+            <div class="control-group">
+              <label for="key-select">选择调式</label>
+              <select id="key-select">
+                <option value="C" selected>C 大调（全白键 · 新手首选）</option>
+                <option value="G">G 大调（吉他超顺手 · 1个升号）</option>
+                <option value="D">D 大调（清亮民谣 · 2个升号）</option>
+                <option value="Am">A 自然小调（温柔走心）</option>
+              </select>
+              <button class="btn btn-soft" id="btn-play-scale">▶ 听一遍音阶</button>
+            </div>
+          </div>
+
+          <div class="degree-grid" id="degree-grid"></div>
+        </article>
+
+        <!-- Chord Progression Lab -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>2. 和弦进行实验台（4 小节循环播放器）</h2>
+              <p class="card-desc">点任意小节可换和弦，试试一键切换「三和弦 ↔ 七和弦」，亲耳听出 R&amp;B 高级感！</p>
+            </div>
+            <div class="control-group">
+              <button class="btn btn-primary" id="btn-prog-play">▶ 播放循环</button>
+              <button class="btn btn-ghost" id="btn-prog-stop">■ 停止</button>
+            </div>
+          </div>
+
+          <div class="prog-toolbar">
+            <div class="preset-chips" id="preset-chips">
+              <button class="chip active" data-preset="pop1645">1–6–4–5 清爽流行</button>
+              <button class="chip" data-preset="rnb4536">4–5–3–6 浪漫 R&amp;B</button>
+              <button class="chip" data-preset="jazz251">2–5–1–6 爵士/Lo-fi</button>
+              <button class="chip" data-preset="afro6451">6–4–5–6 Afro 律动</button>
+            </div>
+
+            <div class="prog-switches">
+              <div class="segmented" role="group" aria-label="和弦色彩">
+                <button class="seg-btn active" data-quality="triad">三和弦（纯净流行）</button>
+                <button class="seg-btn" data-quality="seventh">七和弦（高级 R&amp;B）</button>
+              </div>
+
+              <label class="toggle-inline">
+                <input type="checkbox" id="toggle-drums" checked />
+                <span>开启鼓组伴奏</span>
+              </label>
+
+              <label class="bpm-control">
+                <span>速度 <strong id="bpm-val">90</strong> BPM</span>
+                <input type="range" id="bpm-slider" min="68" max="126" value="90" />
+              </label>
+            </div>
+          </div>
+
+          <div class="bars-grid" id="bars-grid"></div>
+
+          <!-- Active Chord Detail Strip -->
+          <div class="chord-inspector" id="chord-inspector">
+            <div class="inspector-text">
+              <div class="inspector-title-row">
+                <span class="chord-pill" id="insp-symbol">C</span>
+                <span class="chord-degree-tag" id="insp-degree">1 级（主和弦）</span>
+                <button class="btn btn-mini" id="btn-insp-strum">🔊 扫弦试听</button>
+                <button class="btn btn-mini" id="btn-insp-arp">🎵 分解琶音</button>
+              </div>
+              <p class="inspector-formula" id="insp-formula"></p>
+              <p class="inspector-feel" id="insp-feel"></p>
+            </div>
+            <div class="chord-diagram-box">
+              <div class="diagram-caption">吉他常用指型</div>
+              <div id="chord-svg-host"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Synchronized Guitar Fretboard + Piano -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>3. 吉他指板 × 钢琴键盘实时联动</h2>
+              <p class="card-desc">直接点击指板品格或钢琴琴键都会发声，帮助你把吉他位置和乐理音名彻底连起来。</p>
+            </div>
+            <div class="control-group">
+              <div class="segmented" role="group" aria-label="高亮模式">
+                <button class="seg-btn active" data-viz="chord">显示当前和弦</button>
+                <button class="seg-btn" data-viz="scale">显示当前调音阶</button>
+              </div>
+              <span class="live-note-badge" id="live-note-readout">点击琴弦或琴键试试</span>
+            </div>
+          </div>
+
+          <div class="fretboard-wrap">
+            <div class="fretboard" id="guitar-fretboard" aria-label="六弦吉他指板"></div>
+          </div>
+
+          <div class="piano-wrap">
+            <div class="piano" id="piano-keyboard" aria-label="双八度钢琴键盘"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== TAB 2: LESSONS ==================== -->
+      <section class="tab-panel" id="panel-lessons" role="tabpanel">
+        <div class="lessons-layout">
+          <aside class="lesson-sidebar" id="lesson-list"></aside>
+          <article class="card lesson-detail" id="lesson-detail"></article>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: RHYTHM ==================== -->
+      <section class="tab-panel" id="panel-rhythm" role="tabpanel">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>节奏与鼓组工坊（16 步编鼓机）</h2>
+              <p class="card-desc">每小节 4 拍，每拍切分成 4 小格（16 分音符）。点亮格子听听不同风格律动的秘密！</p>
+            </div>
+            <div class="control-group">
+              <button class="btn btn-primary" id="btn-drum-play">▶ 播放鼓组</button>
+              <button class="btn btn-ghost" id="btn-drum-stop">■ 停止</button>
+              <button class="btn btn-soft" id="btn-drum-clear">清空</button>
+            </div>
+          </div>
+
+          <div class="prog-toolbar">
+            <div class="preset-chips" id="drum-presets">
+              <button class="chip active" data-drum-preset="pop">清爽流行 / R&amp;B (90 BPM)</button>
+              <button class="chip" data-drum-preset="afro">Afrobeats 切分 (104 BPM)</button>
+              <button class="chip" data-drum-preset="lofi">慵懒 Lo-fi (78 BPM)</button>
+              <button class="chip" data-drum-preset="four">四拍舞曲 / House (120 BPM)</button>
+            </div>
+            <label class="bpm-control">
+              <span>鼓组速度 <strong id="drum-bpm-val">90</strong> BPM</span>
+              <input type="range" id="drum-bpm-slider" min="68" max="132" value="90" />
+            </label>
+          </div>
+
+          <div class="sequencer-wrap">
+            <div class="sequencer" id="drum-sequencer"></div>
+          </div>
+
+          <div class="tip-banner" id="drum-tip">
+            💡 <strong>听觉重点：</strong>先只看 <strong>底鼓（Kick）</strong> 和 <strong>军鼓/边击（Snare/Rim）</strong> 的位置——流行和 R&amp;B 通常把军鼓稳稳放在第 <strong>2、4 拍</strong>，而 Afro 会把边击错开到弱拍的十六分音符上，瞬间就有摇摆感！
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== TAB 4: EAR TRAINING QUIZ ==================== -->
+      <section class="tab-panel" id="panel-quiz" role="tabpanel">
+        <article class="card quiz-card">
+          <div class="card-head">
+            <div>
+              <h2>练耳小测验（用耳朵记住乐理）</h2>
+              <p class="card-desc">听声音选答案，不用背公式——耳朵听熟了，以后扒歌和写歌就会自然冒出灵感。</p>
+            </div>
+            <div class="quiz-stats">
+              <div class="stat-box">
+                <span class="stat-label">当前连对</span>
+                <strong id="quiz-streak">0</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">累计答对</span>
+                <strong id="quiz-score">0 / 0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-mode-row">
+            <div class="segmented" role="group" aria-label="测验模式">
+              <button class="seg-btn active" data-quiz-mode="quality">模式 A：大三 vs 小三和弦</button>
+              <button class="seg-btn" data-quiz-mode="degree">模式 B：C 大调级数听辨（1/4/5/6）</button>
+              <button class="seg-btn" data-quiz-mode="seventh">模式 C：三和弦 vs 七和弦</button>
+            </div>
+          </div>
+
+          <div class="quiz-stage">
+            <p class="quiz-prompt" id="quiz-prompt">点击下方按钮播放题目，仔细听和弦的情绪色彩：</p>
+            <div class="quiz-play-row">
+              <button class="btn btn-primary btn-lg" id="btn-quiz-play">🔊 播放题目</button>
+              <button class="btn btn-soft" id="btn-quiz-ref" style="display:none;">🎹 先听主和弦 C（1级）</button>
+              <button class="btn btn-ghost" id="btn-quiz-next">换一题 →</button>
+            </div>
+
+            <div class="quiz-options" id="quiz-options"></div>
+            <div class="quiz-feedback" id="quiz-feedback"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>🌱 春草的音乐教室 · 浏览器本地实时合成发声（Web Audio API）</span>
+      <span>配合 Cakewalk Next 边学边做效果更佳</span>
+    </footer>
+  </div>
+
+  <script src="js/theory.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
