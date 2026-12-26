@@ -3,6 +3,7 @@
 (() => {
   const T = window.MusicTheory;
   const S = window.SoundEngine;
+  const Staff = window.StaffRenderer;
 
   // ==================== 全局状态 ====================
   const state = {
@@ -187,8 +188,86 @@
           body: '你不需要写 20 套不同的和弦！同一套 4 小节进行，靠<strong>乐器进出</strong>就能撑起整首歌：<ul><li><strong>前奏（4 小节）</strong>：只有吉他和弦</li><li><strong>主歌（8 小节）</strong>：吉他 + 轻鼓 + 贝斯</li><li><strong>副歌（8 小节）</strong>：全部乐器打开 + 吉他扫弦更有力 + 加上主旋律！</li></ul>',
           demos: [
             {
+              label: '🎼 下一课：零基础看懂五线谱',
+              action: () => {
+                state.activeLessonId = 'l5';
+                renderLessons();
+              },
+            },
+            {
               label: '👂 去练耳小测验检验成果',
               action: () => switchTab('quiz'),
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'l5',
+      num: '第 5 课',
+      title: '五线谱秒懂指南（线、间、高音谱号与口诀）',
+      duration: '约 6 分钟 · 吉他手读谱必修',
+      blocks: [
+        {
+          heading: '1. 五条线、四个间，永远「从下往上」数',
+          body: '五线谱就像一座音高梯子：<strong>越往上音越高，越往下音越低</strong>。最下面叫「第 1 线」，往上是「第 1 间」「第 2 线」……一直到「第 5 线」。音太低或太高超出五条线时，就临时画一条短横线，叫做<strong>加线</strong>——最著名的就是<strong>中央 C（C4）= 下加一线</strong>！',
+        },
+        {
+          heading: '2. 为什么叫「高音谱号（G 谱号）」？',
+          body: '谱子最左侧那个像蜗牛的符号 <strong>𝄞</strong> 叫<strong>高音谱号</strong>（也叫 G 谱号），它肚子里螺旋圈正中心牢牢锁住<strong>第 2 线</strong>，意思是：<strong>「第 2 线永远是 G（5 / Sol）」</strong>！<br/>💡 <em>吉他手小冷知识</em>：吉他通常也用高音谱号记谱，但为了避免画满屏下加线，传统吉他谱记的音比实际弹出来的<strong>高一个八度</strong>；教室里的五线谱已经自动帮你排在中央 C 附近最舒服的位置。',
+        },
+        {
+          heading: '3. 两个 10 秒记住全谱位置的黄金口诀（点下方音符直接听！）',
+          body: '<ul><li><strong>四间口诀 <code>F - A - C - E</code>（英语“脸 FACE”）</strong>：从下往上 4 个间正好依次是 <strong>F4、A4、C5、E5</strong>！</li><li><strong>五线口诀 <code>E - G - B - D - F</code></strong>（可记成 <em>Every Good Boy Does Fine</em> 或简谱 <code>3-5-7-2-4</code>）：从下往上 5 条线依次是 <strong>E4、G4、B4、D5、F5</strong>！</li></ul>',
+          staffDemoNotes: [
+            { midi: 60, subLabel: '下加一线', isRoot: true },
+            { midi: 62, subLabel: '下加一间' },
+            { midi: 64, subLabel: '第1线(E)' },
+            { midi: 65, subLabel: '第1间(F)' },
+            { midi: 67, subLabel: '第2线(G)' },
+            { midi: 69, subLabel: '第2间(A)' },
+            { midi: 71, subLabel: '第3线(B)' },
+            { midi: 72, subLabel: '第3间(C)', isRoot: true },
+          ],
+          demos: [
+            { label: '▶ 听四间口诀 F–A–C–E', action: () => playMidiSequenceDemo([65, 69, 72, 76]) },
+            { label: '▶ 听五线口诀 E–G–B–D–F', action: () => playMidiSequenceDemo([64, 67, 71, 74, 77]) },
+            { label: '▶ 听锚点：中央C → 第2线G → 高音C', action: () => playMidiSequenceDemo([60, 67, 72]) },
+          ],
+        },
+        {
+          heading: '4. 音符长短怎么看？（4/4 拍速查表）',
+          body: `<table class="rhythm-note-table">
+            <thead><tr><th>符号</th><th>名称</th><th>拍数（4/4 拍）</th><th>外形记忆法</th></tr></thead>
+            <tbody>
+              <tr><td class="note-glyph">𝅝</td><td><strong>全音符</strong></td><td>4 拍（一整小节）</td><td>空心圆，没有小尾巴（符干）</td></tr>
+              <tr><td class="note-glyph">𝅗𝅥</td><td><strong>二分音符</strong></td><td>2 拍（半小节）</td><td>空心圆 + 一根竖线（符干）</td></tr>
+              <tr><td class="note-glyph">𝅘𝅥</td><td><strong>四分音符</strong></td><td>1 拍（数 1-2-3-4）</td><td>实心黑圆 + 符干</td></tr>
+              <tr><td class="note-glyph">𝅘𝅥𝅮</td><td><strong>八分音符</strong></td><td>半拍（1拍2个音）</td><td>实心圆 + 符干 + 1条符尾</td></tr>
+              <tr><td class="note-glyph">𝅘𝅥𝅯</td><td><strong>十六分音符</strong></td><td>1/4 拍（1拍4个音）</td><td>实心圆 + 符干 + 2条符尾</td></tr>
+            </tbody>
+          </table>`,
+        },
+        {
+          heading: '5. 升号 ♯、降号 ♭ 与调号',
+          body: '<ul><li><strong>升号 ♯</strong>：把音升高半音（吉他向右移 1 品 / 钢琴往右移 1 键）。比如 F 加上 ♯ 就是 <strong>F♯</strong>。</li><li><strong>降号 ♭</strong>：把音降低半音（吉他向左移 1 品 / 钢琴往左移 1 键）。</li><li><strong>调号</strong>：写在谱号右边、固定生效一整首的升降号。比如 <strong>G 大调</strong> 在 F 线上有一个 ♯，代表全曲所有 F 都要自动弹成 F♯！</li></ul>',
+          demos: [
+            {
+              label: '🎸 回到实验台切到 G 大调看五线谱上的 F♯',
+              action: () => {
+                switchTab('studio');
+                state.keyId = 'G';
+                document.getElementById('key-select').value = 'G';
+                state.vizMode = 'scale';
+                document.querySelectorAll('[data-viz]').forEach((b) => {
+                  b.classList.toggle('active', b.dataset.viz === 'scale');
+                });
+                const detail = T.getChordDetail(state.keyId, state.activeDegree, state.quality);
+                renderDegreeGrid();
+                renderBarsGrid();
+                renderChordInspector(detail);
+                updateVisualizations();
+              },
             },
           ],
         },
@@ -264,13 +343,28 @@
     const bar = document.getElementById('degree-notes-bar');
     if (!bar) return;
     bar.innerHTML = `
-      <div class="degree-notes-title">
-        <span class="chord-pill" style="font-size:14px;padding:2px 10px;">${detail.symbol}</span>
-        <span>构成音（点单个音可单独听）：</span>
+      <div class="degree-notes-left">
+        <div class="degree-notes-title">
+          <span class="chord-pill" style="font-size:14px;padding:2px 10px;">${detail.symbol}</span>
+          <span>构成音（点单个音或五线谱音符可单独听）：</span>
+        </div>
+        <div class="note-pills-row"></div>
       </div>
-      <div class="note-pills-row"></div>
+      <div class="degree-staff-wrap">
+        <div class="degree-staff-host"></div>
+      </div>
     `;
     renderNotePillsInto(bar.querySelector('.note-pills-row'), detail);
+    if (Staff) {
+      Staff.renderChordStaff(bar.querySelector('.degree-staff-host'), detail, {
+        compact: true,
+        onNoteClick: (n) => {
+          S.playNote(n.midi, { duration: 1.25 });
+          triggerLiveReadout(n.midi, `${detail.symbol} ${n.role} · ${n.positionText}`);
+          highlightPlayedMidis([n.midi]);
+        },
+      });
+    }
   }
 
   function renderDegreeGrid() {
@@ -314,6 +408,13 @@
     });
     // 补上高八度主音，听起来圆满
     S.playNote(chords[0].scaleMidi + 12, { when: now + chords.length * 0.28, duration: 0.9, velocity: 0.85 });
+  }
+
+  function playMidiSequenceDemo(midis) {
+    const now = S.now();
+    midis.forEach((m, idx) => {
+      S.playNote(m, { when: now + idx * 0.34, duration: 0.65, velocity: 0.8 });
+    });
   }
 
   function playSingleChordDemo(keyId, degree, quality) {
@@ -431,6 +532,18 @@
 
     const svgHost = document.getElementById('chord-svg-host');
     svgHost.innerHTML = buildChordDiagramSVG(detail.guitarShape, detail.symbol);
+
+    const staffHost = document.getElementById('chord-staff-host');
+    if (staffHost && Staff) {
+      Staff.renderChordStaff(staffHost, detail, {
+        compact: false,
+        onNoteClick: (n) => {
+          S.playNote(n.midi, { duration: 1.25 });
+          triggerLiveReadout(n.midi, `${detail.symbol} ${n.role} · ${n.positionText}`);
+          highlightPlayedMidis([n.midi]);
+        },
+      });
+    }
   }
 
   function buildChordDiagramSVG(shape, symbol) {
@@ -701,8 +814,50 @@
     const name = T.midiToName(midi);
     const scaleChords = T.getScaleChords(state.keyId);
     const match = scaleChords.find((c) => c.pc === midi % 12);
-    const degreeInfo = match ? ` · ${T.KEYS[state.keyId].label} 第 ${match.degree} 级 (${match.solfege})` : ' · 调外经过音';
-    document.getElementById('live-note-readout').textContent = `🔊 ${name}（${sourceLabel}）${degreeInfo}`;
+    const staffInfo = Staff ? Staff.midiToStaffPos(Staff.normalizeToTreble(midi)) : null;
+    const posTag = staffInfo ? ` · 五线谱${staffInfo.positionText}` : '';
+    const degreeInfo = match ? ` · ${T.KEYS[state.keyId].label} 第 ${match.degree} 级` : ' · 调外经过音';
+    document.getElementById('live-note-readout').textContent = `🔊 ${name}（${sourceLabel}）${posTag}${degreeInfo}`;
+
+    // 在板块 3 五线谱中同步高亮刚点击的音
+    if (Staff) {
+      renderLiveStaff(midi);
+    }
+  }
+
+  function renderLiveStaff(highlightMidi = null) {
+    const liveHost = document.getElementById('live-staff-host');
+    if (!liveHost || !Staff) return;
+
+    if (state.vizMode === 'scale') {
+      const scaleChords = T.getScaleChords(state.keyId);
+      const items = scaleChords.map((c) => ({
+        midi: c.scaleMidi,
+        subLabel: `${c.degree}级`,
+        isRoot: c.degree === 1,
+      }));
+      // 补上高八度主音
+      items.push({ midi: scaleChords[0].scaleMidi + 12, subLabel: '高8度1级', isRoot: true });
+      Staff.renderNotesStaff(liveHost, items, {
+        title: `${T.KEYS[state.keyId].label} 音阶五线谱（点击音符试听）`,
+        activeMidi: highlightMidi,
+        onNoteClick: (n) => {
+          S.playNote(n.midi, { duration: 1.25 });
+          triggerLiveReadout(n.midi, '五线谱音阶');
+          highlightPlayedMidis([n.midi]);
+        },
+      });
+    } else {
+      const activeChord = T.getChordDetail(state.keyId, state.activeDegree, state.quality);
+      Staff.renderChordStaff(liveHost, activeChord, {
+        compact: false,
+        onNoteClick: (n) => {
+          S.playNote(n.midi, { duration: 1.25 });
+          triggerLiveReadout(n.midi, `${activeChord.symbol} ${n.role}`);
+          highlightPlayedMidis([n.midi]);
+        },
+      });
+    }
   }
 
   function highlightPlayedMidis(midis) {
@@ -761,6 +916,9 @@
         else if (chordPcs.has(pc)) k.classList.add('in-chord');
       }
     });
+
+    // 同步更新板块 3 五线谱
+    renderLiveStaff();
   }
 
   // ==================== 课程板块 ====================
@@ -799,6 +957,22 @@
       const block = document.createElement('div');
       block.className = 'lesson-block';
       block.innerHTML = `<h3>${b.heading}</h3><div>${b.body}</div>`;
+      if (b.staffDemoNotes && Staff) {
+        const staffWrap = document.createElement('div');
+        staffWrap.className = 'lesson-staff-wrap';
+        const drawLessonStaff = (activeMidi = null, customTitle = '互动高音五线谱：点任意音符试听并记下位置') => {
+          Staff.renderNotesStaff(staffWrap, b.staffDemoNotes, {
+            title: customTitle,
+            activeMidi,
+            onNoteClick: (n) => {
+              S.playNote(n.midi, { duration: 1.25 });
+              drawLessonStaff(n.midi, `🔊 刚才点了 ${n.label} · ${n.positionText}`);
+            },
+          });
+        };
+        drawLessonStaff();
+        block.appendChild(staffWrap);
+      }
       if (b.demos && b.demos.length) {
         const row = document.createElement('div');
         row.className = 'lesson-demo-row';
