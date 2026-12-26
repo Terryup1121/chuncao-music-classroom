@@ -230,33 +230,80 @@
   }
 
   // ==================== 音阶卡片 ====================
+  const CHORD_TONE_ROLES = ['根音', '三音', '五音', '七音'];
+
+  function getChordNoteMidis(detail) {
+    const baseRoot = 48 + detail.pc + (detail.pc < 5 ? 12 : 0);
+    return detail.intervals.map((iv) => baseRoot + iv);
+  }
+
+  function renderNotePillsInto(container, detail) {
+    container.innerHTML = '';
+    const midis = getChordNoteMidis(detail);
+
+    detail.noteNames.forEach((name, idx) => {
+      const midi = midis[idx];
+      const degNum = detail.degreeNums[idx];
+      const role = CHORD_TONE_ROLES[idx] || '扩展音';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `note-pill${idx === 0 ? ' is-root-pill' : ''}`;
+      btn.innerHTML = `<span>${name}</span><span class="pill-role">${role} · ${degNum}</span>`;
+      btn.title = `点击单独试听 ${name}`;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        S.playNote(midi, { duration: 1.25 });
+        triggerLiveReadout(midi, `${detail.symbol} ${role}`);
+        highlightPlayedMidis([midi]);
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function renderDegreeNotesBar(detail) {
+    const bar = document.getElementById('degree-notes-bar');
+    if (!bar) return;
+    bar.innerHTML = `
+      <div class="degree-notes-title">
+        <span class="chord-pill" style="font-size:14px;padding:2px 10px;">${detail.symbol}</span>
+        <span>构成音（点单个音可单独听）：</span>
+      </div>
+      <div class="note-pills-row"></div>
+    `;
+    renderNotePillsInto(bar.querySelector('.note-pills-row'), detail);
+  }
+
   function renderDegreeGrid() {
     const container = document.getElementById('degree-grid');
     const chords = T.getScaleChords(state.keyId);
     container.innerHTML = '';
 
     chords.forEach((ch) => {
-      const symbol = state.quality === 'seventh' ? ch.seventhSymbol : ch.triadSymbol;
+      const isActive = state.activeDegree === ch.degree;
+      const detail = T.getChordDetail(state.keyId, ch.degree, state.quality);
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `degree-card${state.activeDegree === ch.degree ? ' active' : ''}`;
+      card.className = `degree-card${isActive ? ' active' : ''}`;
       card.innerHTML = `
         <span class="deg-num">${ch.degree} 级</span>
         <div class="deg-note">${ch.noteName}</div>
-        <div class="deg-chord">${symbol}</div>
-        <div class="deg-role">${ch.role.split(' ')[0]}</div>
+        <div class="deg-chord">${detail.symbol}</div>
+        ${isActive ? `<div class="deg-notes">${detail.noteNames.join(' · ')}</div>` : `<div class="deg-role">${ch.role.split(' ')[0]}</div>`}
       `;
       card.addEventListener('click', () => {
         state.activeDegree = ch.degree;
-        const detail = T.getChordDetail(state.keyId, ch.degree, state.quality);
-        S.playChord(detail.voicingMidis, { duration: 1.5 });
-        highlightPlayedMidis(detail.voicingMidis);
+        const activeDetail = T.getChordDetail(state.keyId, ch.degree, state.quality);
+        S.playChord(activeDetail.voicingMidis, { duration: 1.5 });
+        highlightPlayedMidis(activeDetail.voicingMidis);
         renderDegreeGrid();
-        renderChordInspector(detail);
+        renderChordInspector(activeDetail);
         updateVisualizations();
       });
       container.appendChild(card);
     });
+
+    const currentDetail = T.getChordDetail(state.keyId, state.activeDegree, state.quality);
+    renderDegreeNotesBar(currentDetail);
   }
 
   function playScaleDemo(keyId) {
@@ -298,8 +345,9 @@
 
     state.bars.forEach((deg, idx) => {
       const detail = T.getChordDetail(state.keyId, deg, state.quality);
+      const isSelected = state.selectedBarIdx === idx;
       const slot = document.createElement('div');
-      slot.className = `bar-slot${state.selectedBarIdx === idx ? ' selected' : ''}`;
+      slot.className = `bar-slot${isSelected ? ' selected' : ''}`;
       slot.dataset.bar = String(idx);
 
       const optionsHtml = scaleChords
@@ -315,11 +363,35 @@
           <span>${deg} 级</span>
         </div>
         <div class="bar-chord-name">${detail.symbol}</div>
+        ${isSelected ? '<div class="bar-chord-notes"></div>' : ''}
         <select class="bar-select" aria-label="第 ${idx + 1} 小节和弦">${optionsHtml}</select>
       `;
 
+      if (isSelected) {
+        const notesHost = slot.querySelector('.bar-chord-notes');
+        const midis = getChordNoteMidis(detail);
+        detail.noteNames.forEach((n, nIdx) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `bar-note-chip${nIdx === 0 ? ' root-chip' : ''}`;
+          chip.textContent = n;
+          chip.title = `点击试听构成音 ${n}`;
+          chip.addEventListener('click', (e) => {
+            e.stopPropagation();
+            S.playNote(midis[nIdx], { duration: 1.15 });
+            triggerLiveReadout(midis[nIdx], `${detail.symbol} 构成音`);
+            highlightPlayedMidis([midis[nIdx]]);
+          });
+          notesHost.appendChild(chip);
+        });
+        const degLabel = document.createElement('span');
+        degLabel.className = 'bar-note-deg';
+        degLabel.textContent = `(${detail.degreeNums.join('-')})`;
+        notesHost.appendChild(degLabel);
+      }
+
       slot.addEventListener('click', (e) => {
-        if (e.target.tagName === 'SELECT') return;
+        if (e.target.tagName === 'SELECT' || e.target.closest('.bar-note-chip')) return;
         state.selectedBarIdx = idx;
         state.activeDegree = deg;
         S.playChord(detail.voicingMidis, { duration: 1.45 });
@@ -352,7 +424,9 @@
     document.getElementById('insp-symbol').textContent = detail.symbol;
     document.getElementById('insp-degree').textContent = `${detail.degree} 级 · ${detail.role}`;
     document.getElementById('insp-formula').innerHTML =
-      `组成音：<strong>${detail.noteNames.join(' – ')}</strong>（调内级数：${detail.degreeNums.join('–')}）`;
+      `构成音：<strong>${detail.noteNames.join(' – ')}</strong>（调内级数：${detail.degreeNums.join('–')}）`;
+    const pillsHost = document.getElementById('insp-note-pills');
+    if (pillsHost) renderNotePillsInto(pillsHost, detail);
     document.getElementById('insp-feel').textContent = detail.feel;
 
     const svgHost = document.getElementById('chord-svg-host');
@@ -467,6 +541,8 @@
       if (stepInBar === 0) {
         state.selectedBarIdx = barIdx;
         state.activeDegree = degree;
+        renderBarsGrid();
+        renderDegreeGrid();
         document.querySelectorAll('.bar-slot').forEach((el, i) => {
           el.classList.toggle('playing', i === barIdx);
         });
