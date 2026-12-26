@@ -222,34 +222,68 @@ window.StaffRenderer = (() => {
     }
   }
 
-  // 生成音阶 / 单音互动五线谱（用于板块 3 三端联动 & 第 5 课教学演示）
+  // 根据明确拼写（如 "Bb4"、"F#4"、"C4"）精准定位高音谱号位置，严格区分等音（如 C# 与 Db）
+  function spelledNoteToStaffPos(midi, spelledName) {
+    const fallback = midiToStaffPos(midi);
+    if (!spelledName) return fallback;
+    const match = String(spelledName).match(/^([A-G])([#♯b♭]?)$/);
+    if (!match) return fallback;
+    const letter = match[1];
+    const rawAcc = match[2];
+    const acc = rawAcc === '#' || rawAcc === '♯' ? '♯' : rawAcc === 'b' || rawAcc === '♭' ? '♭' : '';
+
+    // 计算与该字母最接近的八度，保证 B# / Cb 边界也不偏移
+    const naturalPcMap = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const accOffset = acc === '♯' ? 1 : acc === '♭' ? -1 : 0;
+    const expectedOctave = Math.round((midi - (naturalPcMap[letter] + accOffset)) / 12) - 1;
+
+    const absDiatonic = expectedOctave * 7 + LETTER_STEP[letter];
+    const e4Diatonic = 4 * 7 + LETTER_STEP.E;
+    const step = absDiatonic - e4Diatonic;
+    return {
+      midi,
+      letter,
+      acc,
+      octave: expectedOctave,
+      label: `${letter}${acc}${expectedOctave}`,
+      shortLabel: `${letter}${acc}`,
+      step,
+      positionText: describeStaffStep(step),
+    };
+  }
+
+  // 生成音阶 / 单音互动五线谱（用于板块 3 三端联动 & 第 5 课教学演示 & 专业音阶实验室）
   function renderNotesStaff(container, items, options = {}) {
     if (!container) return;
     const activeMidi = options.activeMidi ?? null;
     const onNoteClick = options.onNoteClick || null;
     const title = options.title || '';
+    const keepOctave = Boolean(options.keepOctave);
 
     const normalized = items.map((item) => {
       const m = typeof item === 'number' ? item : item.midi;
-      const pos = midiToStaffPos(normalizeToTreble(m));
+      const displayMidi = keepOctave ? m : normalizeToTreble(m);
+      const spelled = typeof item === 'object' ? item.spelled : null;
+      const pos = spelled ? spelledNoteToStaffPos(displayMidi, spelled) : midiToStaffPos(displayMidi);
       return {
         ...pos,
         rawMidi: m,
         subLabel: typeof item === 'object' && item.subLabel ? item.subLabel : pos.positionText.replace('(中央C)', '').replace('(G线)', ''),
         isRoot: typeof item === 'object' ? Boolean(item.isRoot) : false,
+        isCharacteristic: typeof item === 'object' ? Boolean(item.isCharacteristic) : false,
       };
     });
 
     const lineGap = 12;
     const halfGap = lineGap / 2;
-    const topLineY = 36;
+    const topLineY = 38;
     const bottomLineY = topLineY + lineGap * 4;
     const stepToY = (step) => bottomLineY - step * halfGap;
 
-    const colGap = normalized.length > 7 ? 56 : 64;
-    const startX = 76;
-    const width = Math.max(360, startX + normalized.length * colGap + 18);
-    const height = 136;
+    const colGap = normalized.length > 9 ? 46 : normalized.length > 7 ? 56 : 64;
+    const startX = 74;
+    const width = Math.max(380, startX + normalized.length * colGap + 18);
+    const height = 140;
     const staffLeft = 10;
     const staffRight = width - 10;
 
@@ -270,7 +304,13 @@ window.StaffRenderer = (() => {
       const cx = startX + idx * colGap;
       const cy = stepToY(n.step);
       const isHighlighted = activeMidi !== null && (n.rawMidi === activeMidi || n.midi === activeMidi);
-      const fill = isHighlighted ? '#e06d1a' : n.isRoot ? '#2e7d5b' : '#2f5d48';
+      const fill = isHighlighted
+        ? '#e06d1a'
+        : n.isRoot
+          ? '#2e7d5b'
+          : n.isCharacteristic
+            ? '#c76d18'
+            : '#2f5d48';
 
       if (n.step <= -2) {
         for (let s = -2; s >= n.step; s -= 2) {
@@ -300,7 +340,7 @@ window.StaffRenderer = (() => {
         `<ellipse cx="${cx}" cy="${cy}" rx="6.4" ry="4.6" transform="rotate(-18 ${cx} ${cy})" fill="${fill}" data-seq-idx="${idx}" style="cursor:pointer;"><title>${n.label} · ${n.positionText}</title></ellipse>`
       );
       parts.push(
-        `<text x="${cx}" y="18" text-anchor="middle" font-size="11.5" font-weight="800" fill="${fill}" data-seq-idx="${idx}" style="cursor:pointer;">${n.label}</text>`
+        `<text x="${cx}" y="20" text-anchor="middle" font-size="11.2" font-weight="800" fill="${fill}" data-seq-idx="${idx}" style="cursor:pointer;">${n.label}</text>`
       );
       parts.push(
         `<text x="${cx}" y="${height - 8}" text-anchor="middle" font-size="10" font-weight="600" fill="#5d6e64">${n.subLabel}</text>`
@@ -323,6 +363,7 @@ window.StaffRenderer = (() => {
 
   return {
     midiToStaffPos,
+    spelledNoteToStaffPos,
     describeStaffStep,
     normalizeToTreble,
     renderChordStaff,
