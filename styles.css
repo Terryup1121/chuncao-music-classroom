@@ -421,15 +421,100 @@ body {
 
 .degree-notes-bar {
   margin-top: 12px;
-  padding: 12px 15px;
+  padding: 14px 16px;
   border-radius: 12px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.degree-notes-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.degree-staff-wrap {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.chord-visuals-group {
+  display: flex;
+  align-items: stretch;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.staff-box {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.staff-svg {
+  display: block;
+}
+
+.live-staff-wrap {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.lesson-staff-wrap {
+  margin-top: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  overflow-x: auto;
+}
+
+.rhythm-note-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 13.5px;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.rhythm-note-table th,
+.rhythm-note-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.rhythm-note-table th {
+  background: var(--surface-soft);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rhythm-note-table tr:last-child td {
+  border-bottom: none;
+}
+
+.note-glyph {
+  font-size: 20px;
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .degree-notes-title {
