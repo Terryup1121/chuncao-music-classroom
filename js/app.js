@@ -1182,7 +1182,7 @@
           { value: '6', label: '6 级 · Am（温柔微酸）' },
         ],
       };
-    } else {
+    } else if (state.quizMode === 'seventh') {
       refBtn.style.display = 'none';
       promptEl.textContent = '听一听这是干净直白的「三和弦」，还是带爵士/R&B 氛围的「七和弦」？';
       const degrees = [1, 4, 6];
@@ -1197,6 +1197,29 @@
           { value: 'triad', label: '🎵 三和弦（清爽直白）' },
           { value: 'seventh', label: '✨ 七和弦（梦幻 R&B 味）' },
         ],
+      };
+    } else {
+      // 模式 D：专业音阶听辨
+      refBtn.style.display = 'none';
+      promptEl.textContent = '点击「播放题目」，仔细听这段上行音阶的色彩，判断它是哪一种音阶？';
+      const pool = [
+        { id: 'major', label: '☀️ 自然大调 (1-2-3-4-5-6-7)' },
+        { id: 'natural_minor', label: '🌙 自然小调 (1-2-♭3-4-5-♭6-♭7)' },
+        { id: 'harmonic_minor', label: '🔥 和声小调 (升高 ♮7 · 增二度张力)' },
+        { id: 'minor_pentatonic', label: '🎸 小调五声音阶 (1-♭3-4-5-♭7)' },
+        { id: 'lydian', label: '🌌 利底亚 Lydian (升高 ♯4 梦幻感)' },
+      ];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const rootPool = ['C', 'D', 'G', 'A'];
+      const rootId = rootPool[Math.floor(Math.random() * rootPool.length)];
+      const built = window.ScalesPro.buildScaleData(rootId, pick.id);
+      const seqMidis = [...built.notes.map((n) => n.midi), built.octaveNote.midi];
+      state.quizCurrent = {
+        isSequence: true,
+        midis: seqMidis,
+        answer: pick.id,
+        explain: `正确答案是 ${built.root.label} ${built.scale.name}（公式：${built.scale.formula}）`,
+        options: pool.map((p) => ({ value: p.id, label: p.label })),
       };
     }
 
@@ -1351,11 +1374,19 @@
       });
     });
 
-    document.getElementById('btn-quiz-play').addEventListener('click', () => {
-      if (state.quizCurrent) {
+    const playQuizItem = () => {
+      if (!state.quizCurrent) return;
+      if (state.quizCurrent.isSequence) {
+        const now = S.now();
+        state.quizCurrent.midis.forEach((m, i) => {
+          S.playNote(m, { when: now + i * 0.28, duration: 0.55, velocity: 0.8 });
+        });
+      } else {
         S.playChord(state.quizCurrent.midis, { duration: 1.6 });
       }
-    });
+    };
+
+    document.getElementById('btn-quiz-play').addEventListener('click', playQuizItem);
 
     document.getElementById('btn-quiz-ref').addEventListener('click', () => {
       const c = T.getChordDetail('C', 1, 'triad');
@@ -1364,9 +1395,7 @@
 
     document.getElementById('btn-quiz-next').addEventListener('click', () => {
       generateQuizQuestion();
-      if (state.quizCurrent) {
-        S.playChord(state.quizCurrent.midis, { duration: 1.5 });
-      }
+      playQuizItem();
     });
   }
 
@@ -1386,6 +1415,9 @@
     renderDrumSequencer();
     updateQuizStats();
     generateQuizQuestion();
+    if (window.ScalesPro) {
+      window.ScalesPro.init();
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
