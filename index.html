@@ -35,13 +35,17 @@
 
     <!-- Navigation Tabs -->
     <nav class="main-nav" role="tablist" aria-label="教室板块">
-      <button class="nav-tab active" data-tab="studio" role="tab" aria-selected="true">
+      <button class="nav-tab active" data-tab="scales" role="tab" aria-selected="true">
+        <span class="tab-icon">🎼</span>
+        <span>专业乐理 · 认识音阶</span>
+      </button>
+      <button class="nav-tab" data-tab="studio" role="tab" aria-selected="false">
         <span class="tab-icon">🎸</span>
         <span>和弦与指板实验台</span>
       </button>
       <button class="nav-tab" data-tab="lessons" role="tab" aria-selected="false">
         <span class="tab-icon">📖</span>
-        <span>循序渐进课程</span>
+        <span>编曲与五线谱入门</span>
       </button>
       <button class="nav-tab" data-tab="rhythm" role="tab" aria-selected="false">
         <span class="tab-icon">🥁</span>
@@ -54,8 +58,74 @@
     </nav>
 
     <main class="content">
+      <!-- ==================== TAB 0: PRO SCALES CURRICULUM ==================== -->
+      <section class="tab-panel active" id="panel-scales" role="tabpanel">
+        <!-- 5-Chapter Structured Curriculum -->
+        <div class="pro-banner">
+          <div>
+            <span class="pro-unit-tag">系统专业乐理 · 第一单元</span>
+            <h2>认识音阶：从十二平均律到五度圈与现代调式</h2>
+            <p class="card-desc">严格遵循音乐学院拼写与音级标准，每讲配实时声响对比、规范五线谱（含 ♯ / ♭）与吉他指板推演。</p>
+          </div>
+          <div class="progress-pill">
+            <span class="dot"></span>
+            <span id="pro-scale-progress">音阶单元进度：0 / 5 讲</span>
+          </div>
+        </div>
+
+        <div class="lessons-layout">
+          <aside class="lesson-sidebar" id="pro-chapter-list"></aside>
+          <article class="card lesson-detail" id="pro-chapter-detail"></article>
+        </div>
+
+        <!-- 12 Keys x 12 Scales Professional Lab -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>专业音阶互动实验室（12 根音 × 12 种核心音阶）</h2>
+              <p class="card-desc">查看任意调的规范音名拼写、全/半音结构链、高音五线谱与 6 弦吉他指板分布（绿色=主音，琥珀色=特征音）。</p>
+            </div>
+            <div class="control-group">
+              <label for="pro-root-select">主音</label>
+              <select id="pro-root-select" aria-label="选择主音"></select>
+              <label for="pro-scale-select">音阶类型</label>
+              <select id="pro-scale-select" aria-label="选择音阶类型"></select>
+              <button class="btn btn-primary" id="btn-pro-play-up">▶ 上行</button>
+              <button class="btn btn-soft" id="btn-pro-play-down">◀ 下行</button>
+              <button class="btn btn-ghost" id="btn-pro-play-updown">⇅ 往返</button>
+            </div>
+          </div>
+
+          <div id="pro-scale-meta"></div>
+
+          <!-- Step-by-step Whole / Half Interval Chain -->
+          <div class="interval-chain-wrap">
+            <div class="chain-caption">全音 / 半音推导链（点击任意音符可单独发声）：</div>
+            <div class="interval-chain" id="pro-interval-chain"></div>
+          </div>
+
+          <!-- Accurate Spelled Treble Staff -->
+          <div class="live-staff-wrap">
+            <div id="pro-scale-staff"></div>
+          </div>
+
+          <!-- Dedicated Guitar Fretboard for Scales -->
+          <div class="pro-fret-head">
+            <div class="segmented" role="group" aria-label="指板标注方式">
+              <button class="seg-btn active" data-pro-fret-label="note">指板显示音名 (C / E♭ / F♯)</button>
+              <button class="seg-btn" data-pro-fret-label="degree">指板显示音级 (1 / ♭3 / 5)</button>
+            </div>
+            <span class="live-note-badge" id="pro-scale-readout">点击上方音阶、五线谱或指板品格试听</span>
+          </div>
+
+          <div class="fretboard-wrap" style="margin-bottom:0;">
+            <div class="fretboard" id="pro-scale-fretboard" aria-label="音阶专用六弦吉他指板"></div>
+          </div>
+        </article>
+      </section>
+
       <!-- ==================== TAB 1: STUDIO ==================== -->
-      <section class="tab-panel active" id="panel-studio" role="tabpanel">
+      <section class="tab-panel" id="panel-studio" role="tabpanel">
         <!-- Scale & Degree Explorer -->
         <article class="card">
           <div class="card-head">
@@ -247,6 +317,7 @@
               <button class="seg-btn active" data-quiz-mode="quality">模式 A：大三 vs 小三和弦</button>
               <button class="seg-btn" data-quiz-mode="degree">模式 B：C 大调级数听辨（1/4/5/6）</button>
               <button class="seg-btn" data-quiz-mode="seventh">模式 C：三和弦 vs 七和弦</button>
+              <button class="seg-btn" data-quiz-mode="scale">模式 D：专业音阶听辨</button>
             </div>
           </div>
 
@@ -274,6 +345,7 @@
   <script src="js/theory.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/staff.js"></script>
+  <script src="js/scales-pro.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
