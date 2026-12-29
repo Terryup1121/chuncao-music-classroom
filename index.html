@@ -35,7 +35,11 @@
 
     <!-- Navigation Tabs -->
     <nav class="main-nav" role="tablist" aria-label="教室板块">
-      <button class="nav-tab active" data-tab="scales" role="tab" aria-selected="true">
+      <button class="nav-tab active" data-tab="staffpro" role="tab" aria-selected="true">
+        <span class="tab-icon">𝄞</span>
+        <span>五线谱与升降调</span>
+      </button>
+      <button class="nav-tab" data-tab="scales" role="tab" aria-selected="false">
         <span class="tab-icon">🎼</span>
         <span>专业乐理 · 认识音阶</span>
       </button>
@@ -45,7 +49,7 @@
       </button>
       <button class="nav-tab" data-tab="lessons" role="tab" aria-selected="false">
         <span class="tab-icon">📖</span>
-        <span>编曲与五线谱入门</span>
+        <span>编曲入门课程</span>
       </button>
       <button class="nav-tab" data-tab="rhythm" role="tab" aria-selected="false">
         <span class="tab-icon">🥁</span>
@@ -58,8 +62,94 @@
     </nav>
 
     <main class="content">
+      <!-- ==================== TAB: STAFF, ACCIDENTALS & KEY SIGNATURES ==================== -->
+      <section class="tab-panel active" id="panel-staffpro" role="tabpanel">
+        <div class="pro-banner">
+          <div>
+            <span class="pro-unit-tag">专业乐理专题 · 读谱与调号</span>
+            <h2>认识五线谱与升降调：谱号、临时记号、15 调调号与实战移调</h2>
+            <p class="card-desc">从高低音谱号、五大临时记号（♯/♭/♮/𝄪/♭♭）到 1 秒看调号识大调与吉他变调夹移调，全环节可点击发声。</p>
+          </div>
+          <div class="progress-pill">
+            <span class="dot"></span>
+            <span id="staff-pro-progress">五线谱单元进度：0 / 5 讲</span>
+          </div>
+        </div>
+
+        <div class="lessons-layout">
+          <aside class="lesson-sidebar" id="staff-chapter-list"></aside>
+          <article class="card lesson-detail" id="staff-chapter-detail"></article>
+        </div>
+
+        <!-- Lab 1: Five Accidentals Interactive Comparison -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>互动实验室 1：五大临时变音记号对比（♭♭ / ♭ / ♮ / ♯ / 𝄪）</h2>
+              <p class="card-desc">同一个音位挂上不同记号，五线谱位置不变，音高逐级相差 1 个半音（吉他逐品左右移动）。</p>
+            </div>
+            <div class="control-group">
+              <label for="staff-acc-letter">选择基准音</label>
+              <select id="staff-acc-letter">
+                <option value="C">C4（下加一线）</option>
+                <option value="D">D4（下加一间）</option>
+                <option value="E">E4（第 1 线）</option>
+                <option value="F">F4（第 1 间）</option>
+                <option value="G" selected>G4（第 2 线）</option>
+                <option value="A">A4（第 2 间）</option>
+                <option value="B">B4（第 3 线）</option>
+              </select>
+              <button class="btn btn-primary" id="btn-staff-acc-play">▶ 从重降听到重升</button>
+            </div>
+          </div>
+          <div class="live-staff-wrap" style="margin-bottom:0;">
+            <div id="staff-acc-host"></div>
+          </div>
+        </article>
+
+        <!-- Lab 2: 15 Key Signatures + Clef Switch + Live Transposer -->
+        <article class="card" id="staff-transpose-card">
+          <div class="card-head">
+            <div>
+              <h2>互动实验室 2：15 调五线谱调号 &amp; 升降调（移调）实战器</h2>
+              <p class="card-desc">切换调号或点击「降半音 / 升半音」，实时观察调号排布（琥珀色=认调关键记号）、高/低音谱号与吉他 Capo 换算。</p>
+            </div>
+            <div class="control-group">
+              <div class="segmented" role="group" aria-label="谱号切换">
+                <button class="seg-btn active" data-staff-clef="treble">𝄞 高音谱号</button>
+                <button class="seg-btn" data-staff-clef="bass">𝄢 低音谱号</button>
+              </div>
+              <select id="staff-keysig-select" aria-label="选择五线谱调号"></select>
+              <button class="btn btn-primary" id="btn-staff-play-scale">▶ 听该调音阶</button>
+            </div>
+          </div>
+
+          <div class="live-staff-wrap">
+            <div id="staff-keysig-host"></div>
+          </div>
+
+          <div id="staff-keysig-info" style="margin-bottom:16px;"></div>
+
+          <!-- Transposition Strip -->
+          <div class="transpose-bar">
+            <div class="transpose-controls">
+              <span class="transpose-label">升降调（移调）试听：</span>
+              <button class="btn btn-soft" id="btn-trans-down2">♭♭ 降全音 (-2)</button>
+              <button class="btn btn-soft" id="btn-trans-down1">♭ 降半音 (-1)</button>
+              <button class="btn btn-ghost" id="btn-trans-reset">回原调 C</button>
+              <button class="btn btn-soft" id="btn-trans-up1">♯ 升半音 (+1)</button>
+              <button class="btn btn-soft" id="btn-trans-up2">♯♯ 升全音 (+2)</button>
+              <button class="btn btn-primary" id="btn-trans-play">▶ 播放当前调乐句</button>
+            </div>
+            <div class="live-staff-wrap" style="margin-bottom:0;margin-top:12px;">
+              <div id="staff-transpose-host"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
       <!-- ==================== TAB 0: PRO SCALES CURRICULUM ==================== -->
-      <section class="tab-panel active" id="panel-scales" role="tabpanel">
+      <section class="tab-panel" id="panel-scales" role="tabpanel">
         <!-- 5-Chapter Structured Curriculum -->
         <div class="pro-banner">
           <div>
@@ -346,6 +436,7 @@
   <script src="js/audio.js"></script>
   <script src="js/staff.js"></script>
   <script src="js/scales-pro.js"></script>
+  <script src="js/staff-pro.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
