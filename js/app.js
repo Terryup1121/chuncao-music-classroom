@@ -1418,6 +1418,9 @@
     if (window.ScalesPro) {
       window.ScalesPro.init();
     }
+    if (window.StaffPro) {
+      window.StaffPro.init();
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
