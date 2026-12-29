@@ -1198,7 +1198,7 @@
           { value: 'seventh', label: '✨ 七和弦（梦幻 R&B 味）' },
         ],
       };
-    } else {
+    } else if (state.quizMode === 'scale') {
       // 模式 D：专业音阶听辨
       refBtn.style.display = 'none';
       promptEl.textContent = '点击「播放题目」，仔细听这段上行音阶的色彩，判断它是哪一种音阶？';
@@ -1219,6 +1219,31 @@
         midis: seqMidis,
         answer: pick.id,
         explain: `正确答案是 ${built.root.label} ${built.scale.name}（公式：${built.scale.formula}）`,
+        options: pool.map((p) => ({ value: p.id, label: p.label })),
+      };
+    } else {
+      // 模式 E：音程关系听辨
+      refBtn.style.display = 'none';
+      promptEl.textContent = '点击「播放题目」（先先后弹奏、再同时弹奏），判断这两个音之间是什么音程关系？';
+      const pool = [
+        { id: 'M2', label: '大二度 (2半音 · 全音步进)' },
+        { id: 'm3', label: '小三度 (3半音 · 温柔小调)' },
+        { id: 'M3', label: '大三度 (4半音 · 明亮大调)' },
+        { id: 'P4', label: '纯四度 (5半音 · 婚礼进行曲)' },
+        { id: 'TT', label: '三全音 (6半音 · 极强张力)' },
+        { id: 'P5', label: '纯五度 (7半音 · 小星星/强力和弦)' },
+        { id: 'M6', label: '大六度 (9半音 · 温暖上扬)' },
+        { id: 'P8', label: '纯八度 (12半音 · 同音高八度)' },
+      ];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const rootPool = ['C', 'D', 'E', 'F', 'G'];
+      const rootId = rootPool[Math.floor(Math.random() * rootPool.length)];
+      const pair = window.IntervalsPro.computeIntervalPair(rootId, pick.id);
+      state.quizCurrent = {
+        isInterval: true,
+        midis: [pair.rootMidi, pair.targetMidi],
+        answer: pick.id,
+        explain: `正确答案是 ${pair.iv.name}（${pair.rootSpelled} → ${pair.targetSpelled}，${pair.iv.semis} 个半音 · ${pair.iv.songRef}）`,
         options: pool.map((p) => ({ value: p.id, label: p.label })),
       };
     }
@@ -1376,7 +1401,14 @@
 
     const playQuizItem = () => {
       if (!state.quizCurrent) return;
-      if (state.quizCurrent.isSequence) {
+      if (state.quizCurrent.isInterval) {
+        const [m1, m2] = state.quizCurrent.midis;
+        const now = S.now();
+        S.playNote(m1, { when: now, duration: 0.55, velocity: 0.82 });
+        S.playNote(m2, { when: now + 0.42, duration: 0.65, velocity: 0.82 });
+        S.playNote(m1, { when: now + 1.05, duration: 1.3, velocity: 0.76 });
+        S.playNote(m2, { when: now + 1.05, duration: 1.3, velocity: 0.76 });
+      } else if (state.quizCurrent.isSequence) {
         const now = S.now();
         state.quizCurrent.midis.forEach((m, i) => {
           S.playNote(m, { when: now + i * 0.28, duration: 0.55, velocity: 0.8 });
@@ -1420,6 +1452,9 @@
     }
     if (window.StaffPro) {
       window.StaffPro.init();
+    }
+    if (window.IntervalsPro) {
+      window.IntervalsPro.init();
     }
   }
 
