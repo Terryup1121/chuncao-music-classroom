@@ -731,6 +731,106 @@ body {
   margin-right: 4px;
 }
 
+/* Intervals Lab */
+.iv-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.iv-chip {
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 9px 8px;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font: inherit;
+  transition: all 0.14s ease;
+}
+
+.iv-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.iv-chip.active {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(46, 125, 91, 0.18);
+}
+
+.iv-chip.compound {
+  background: #f8f5fb;
+}
+
+.iv-chip.compound.active {
+  background: #ede6f7;
+  border-color: #7c5aa6;
+}
+
+.iv-chip-semi {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.iv-chip strong {
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.iv-chip small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.iv-header-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cons-badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.cons-perfect {
+  background: #e7f4ee;
+  color: #1f6b4b;
+}
+
+.cons-imperfect {
+  background: #fdf1e4;
+  color: #9e5612;
+}
+
+.cons-dissonant {
+  background: #fdecec;
+  color: #b43c3c;
+}
+
+.cons-tritone {
+  background: #f9d8d8;
+  color: #8f1d1d;
+}
+
+.cons-compound {
+  background: #efe9f8;
+  color: #624191;
+}
+
 @media (max-width: 720px) {
   .scale-summary-grid {
     grid-template-columns: 1fr;
