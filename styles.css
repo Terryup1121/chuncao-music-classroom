@@ -710,6 +710,27 @@ body {
   color: var(--ink-muted);
 }
 
+.transpose-bar {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.transpose-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.transpose-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 4px;
+}
+
 @media (max-width: 720px) {
   .scale-summary-grid {
     grid-template-columns: 1fr;
